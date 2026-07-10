@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPS://MSSP-BOOTSTRAP.SYS</title>
+<style>
+:root{
+  --bg:#080b09;
+  --surface:#0e1310;
+  --surface-2:#131a16;
+  --line:#1e2b23;
+  --text:#c8dcc9;
+  --text-dim:#5e7a63;
+  --crit:#ff4d4d;
+  --ok:#39e68a;
+  --amber:#f0c14b;
+  --mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:14px;
+  line-height:1.55;
+  background-image:
+    linear-gradient(rgba(57,230,138,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(57,230,138,0.025) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+::selection{background:var(--ok);color:#000;}
+a{color:var(--ok);}
+
+/* ---------- BOOT SEQUENCE ---------- */
+#boot{
+  position:fixed;inset:0;background:#000;color:var(--ok);
+  z-index:999;padding:40px;font-size:13px;white-space:pre-wrap;
+  display:flex;align-items:flex-start;
+}
+#boot.hide{display:none;}
+#boot span.cursor{display:inline-block;width:8px;height:14px;background:var(--ok);animation:blink 1s step-end infinite;vertical-align:middle;}
+@keyframes blink{50%{opacity:0;}}
+
+/* ---------- TICKER ---------- */
+.ticker-wrap{
+  background:#000;border-bottom:1px solid var(--line);
+  overflow:hidden;white-space:nowrap;height:26px;display:flex;align-items:center;
+}
+.ticker{display:inline-block;padding-left:100%;animation:ticker 38s linear infinite;font-size:11px;letter-spacing:.5px;color:var(--text-dim);}
+.ticker b{color:var(--crit);}
+.ticker i{color:var(--ok);font-style:normal;}
+@keyframes ticker{0%{transform:translateX(0);}100%{transform:translateX(-100%);}}
+
+/* ---------- HEADER ---------- */
+header{
+  padding:18px 24px 0 24px;border-bottom:1px solid var(--line);
+}
+.brand{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.brand h1{font-size:17px;font-weight:700;letter-spacing:1px;color:var(--text);}
+.brand h1 .prompt{color:var(--ok);}
+.brand .meta{font-size:11px;color:var(--text-dim);text-align:right;}
+.status-row{display:flex;gap:18px;font-size:11px;color:var(--text-dim);margin-bottom:14px;flex-wrap:wrap;}
+.status-row .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:5px;box-shadow:0 0 6px var(--ok);}
+
+nav{display:flex;gap:2px;flex-wrap:wrap;}
+nav button{
+  background:var(--surface);border:1px solid var(--line);border-bottom:none;
+  color:var(--text-dim);font-family:var(--mono);font-size:11.5px;
+  padding:9px 14px;cursor:pointer;letter-spacing:.3px;transition:.15s;
+}
+nav button:hover{color:var(--text);background:var(--surface-2);}
+nav button.active{color:var(--ok);background:var(--bg);border-color:var(--ok);position:relative;top:1px;}
+
+main{max-width:1180px;margin:0 auto;padding:26px 24px 80px 24px;}
+.panel{display:none;animation:fade .25s ease;}
+.panel.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+h2.mod-title{
+  font-size:13px;color:var(--ok);letter-spacing:1.5px;margin-bottom:4px;
+  border-bottom:1px dashed var(--line);padding-bottom:10px;
+}
+h2.mod-title span{color:var(--text-dim);}
+.mod-sub{font-size:11.5px;color:var(--text-dim);margin-bottom:20px;}
+
+.card{
+  background:var(--surface);border:1px solid var(--line);
+  padding:16px 18px;margin-bottom:16px;
+}
+.card h3{font-size:12.5px;color:var(--text);letter-spacing:.5px;margin-bottom:8px;}
+.card h3::before{content:"// ";color:var(--ok);}
+.card p{font-size:12.5px;color:var(--text);margin-bottom:8px;}
+.card p:last-child{margin-bottom:0;}
+.card ul{margin-left:18px;font-size:12.5px;}
+.card li{margin-bottom:5px;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;}
+th{background:var(--surface-2);color:var(--ok);font-weight:600;letter-spacing:.4px;text-transform:uppercase;font-size:10.5px;}
+tr:hover td{background:var(--surface-2);}
+.margin-tag{color:var(--ok);font-weight:700;}
+
+.btn{
+  background:var(--surface-2);border:1px solid var(--ok);color:var(--ok);
+  font-family:var(--mono);font-size:12px;padding:9px 16px;cursor:pointer;letter-spacing:.4px;
+  transition:.15s;
+}
+.btn:hover{background:var(--ok);color:#000;}
+.btn.crit{border-color:var(--crit);color:var(--crit);}
+.btn.crit:hover{background:var(--crit);color:#000;}
+.btn.amber{border-color:var(--amber);color:var(--amber);}
+.btn.amber:hover{background:var(--amber);color:#000;}
+
+.name-out{
+  margin-top:14px;background:#000;border:1px solid var(--line);padding:16px;
+  font-size:13px;min-height:52px;
+}
+.name-out .callsign{color:var(--ok);font-size:18px;font-weight:700;letter-spacing:1px;}
+.name-out .slogan{color:var(--text-dim);font-size:11.5px;margin-top:6px;}
+
+code, pre{font-family:var(--mono);}
+pre.codeblock{
+  background:#000;border:1px solid var(--line);padding:14px;
+  font-size:11px;overflow-x:auto;color:var(--ok);line-height:1.5;
+}
+.diagram{
+  background:#000;border:1px solid var(--line);padding:16px;
+  font-size:11px;color:var(--text-dim);overflow-x:auto;white-space:pre;line-height:1.4;
+}
+.diagram b{color:var(--ok);}
+
+.copy-btn{float:right;font-size:10px;}
+
+/* calc */
+.calc-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;}
+.calc-form label{display:block;font-size:10.5px;color:var(--text-dim);margin-bottom:4px;letter-spacing:.4px;}
+.calc-form input{
+  width:100%;background:#000;border:1px solid var(--line);color:var(--text);
+  font-family:var(--mono);font-size:13px;padding:8px 10px;
+}
+.calc-form input:focus{outline:none;border-color:var(--ok);}
+.results{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+@media(max-width:820px){.results{grid-template-columns:1fr 1fr;}}
+.result-box{background:#000;border:1px solid var(--line);padding:14px;text-align:center;}
+.result-box .lbl{font-size:10px;color:var(--text-dim);letter-spacing:.5px;margin-bottom:6px;}
+.result-box .val{font-size:19px;font-weight:700;}
+.result-box.mrr .val{color:var(--ok);}
+.result-box.cost .val{color:var(--crit);}
+.result-box.gross .val{color:var(--amber);}
+.result-box.net .val{color:var(--ok);}
+
+textarea#workarea{
+  width:100%;min-height:280px;background:#000;border:1px solid var(--line);
+  color:var(--text);font-family:var(--mono);font-size:12.5px;padding:14px;resize:vertical;
+}
+textarea#workarea:focus{outline:none;border-color:var(--ok);}
+.save-status{font-size:10.5px;color:var(--text-dim);margin-top:8px;}
+.save-status.saved{color:var(--ok);}
+
+.warn{color:var(--crit);}
+.tag{display:inline-block;background:var(--surface-2);border:1px solid var(--line);padding:2px 7px;font-size:10px;color:var(--text-dim);margin-right:4px;}
+footer{text-align:center;font-size:10.5px;color:var(--text-dim);padding:20px;border-top:1px solid var(--line);}
+</style>
+</head>
+<body>
+
+<div id="boot">BOOTING MSSP-OPS KERNEL...
+[OK] loading arbitraje-de-infraestructura.mod
+[OK] mounting cashflow-first.fs
+[OK] 0 servidores propios detectados — correcto
+[OK] link establecido: pax8-wholesale-api
+[OK] link establecido: n8n-vps-5usd
+> access granted<span class="cursor"></span></div>
+
+<div class="ticker-wrap">
+  <div class="ticker">
+    <b>[CRIT]</b> ENDPOINT-4471 ransomware-behavior detectado &nbsp;→&nbsp; <i>[AUTO]</i> aislamiento de red ejecutado en 4.2s &nbsp;·&nbsp;
+    <b>[WARN]</b> API-key huérfana hallada en repo-cliente-07 &nbsp;→&nbsp; rotación programada &nbsp;·&nbsp;
+    <i>[OK]</i> shadow-AI: 3 intentos de upload a LLM público bloqueados &nbsp;·&nbsp;
+    MRR proyectado este mes: <i>en vivo en Módulo 06</i> &nbsp;·&nbsp;
+    <b>[CRIT]</b> ENDPOINT-4471 ransomware-behavior detectado &nbsp;→&nbsp; <i>[AUTO]</i> aislamiento de red ejecutado en 4.2s &nbsp;·&nbsp;
+    <b>[WARN]</b> API-key huérfana hallada en repo-cliente-07 &nbsp;→&nbsp; rotación programada &nbsp;·&nbsp;
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <h1><span class="prompt">root@mssp:~$</span> ./fundacion-operativa --modo=bootstrap</h1>
+    <div class="meta">CAPITAL INICIAL: $0.00 USD<br>INFRA PROPIA: 0 SERVIDORES</div>
+  </div>
+  <div class="status-row">
+    <span><span class="dot"></span>EQUIPO: 2 OPERADORES</span>
+    <span><span class="dot"></span>MODELO: PAY-AS-CLIENT-PAYS</span>
+    <span><span class="dot" style="background:var(--amber);box-shadow:0 0 6px var(--amber);"></span>MARGEN OBJETIVO: >75%</span>
+    <span><span class="dot"></span>STACK: PAX8 / N8N / SENTINELONE / SOPHOS</span>
+  </div>
+  <nav id="tabnav">
+    <button data-tab="t1" class="active">01_VIABILIDAD</button>
+    <button data-tab="t2">02_PORTAFOLIO</button>
+    <button data-tab="t3">03_CERTS-$0</button>
+    <button data-tab="t4">04_BACKEND-N8N</button>
+    <button data-tab="t5">05_BLINDAJE-LEGAL</button>
+    <button data-tab="t6">06_SIMULADOR-$$$</button>
+    <button data-tab="t7">07_WORKSPACE</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ 01 ============ -->
+<section id="t1" class="panel active">
+  <h2 class="mod-title">01 // VIABILIDAD DE ARRANQUE <span>— filosofía low-cost</span></h2>
+  <p class="mod-sub">Por qué $0 de infraestructura propia no es una limitación, es el modelo de negocio.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>El precedente: Huntress y el arbitraje de confianza</h3>
+      <p>Huntress no fabricó su propio motor EDR el día 1. Se montó sobre telemetría de terceros y vendió lo que el cliente realmente compra: <b>ojos humanos 24/7 interpretando la señal</b>. El software se alquila, el juicio experto se factura.</p>
+      <p>Firmas boutique tipo "Cortrucent" replican esto: cero data center, 100% mayorista, margen en la capa de servicio (triage, respuesta, reporting), no en la licencia.</p>
+    </div>
+    <div class="card">
+      <h3>Costo operativo real en Fase 0</h3>
+      <ul>
+        <li>Licencias EDR/XDR: <b>$0</b> — no se compra nada hasta que el cliente paga por adelantado.</li>
+        <li>Servidores/SOC: <b>$0</b> — VPS de $5/mes solo al primer contrato firmado.</li>
+        <li>Certificaciones: <b>$0</b> — training gratuito (ver Módulo 03), examen se paga con ingreso del cliente 1.</li>
+        <li>Único gasto real pre-venta: tiempo. Se factura después, no antes.</li>
+      </ul>
+      <p class="warn">Regla dura: si un mayorista exige compromiso de volumen o prepago sin cliente firmado, se descarta ese partner.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Generador de callsign táctico</h3>
+    <p>Nombre de marca desechable para pruebas de mercado — sin registrar hasta validar tracción.</p>
+    <button class="btn" onclick="generarNombre()">$ generar --callsign</button>
+    <div class="name-out" id="nameOut">
+      <span class="callsign">— pendiente de ejecución —</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section id="t2" class="panel">
+  <h2 class="mod-title">02 // PORTAFOLIO DEL 30% CRÍTICO <span>— alta rentabilidad, cero relleno</span></h2>
+  <p class="mod-sub">No vendemos AV genérico. Vendemos los 3 dolores regulatorios que en 2026 sí abren presupuesto.</p>
+
+  <table>
+    <tr>
+      <th>Servicio</th><th>Dolor del cliente</th><th>Herramienta mayorista</th><th>Nuestra capa SLA</th><th>Margen neto</th>
+    </tr>
+    <tr>
+      <td><b>MDR Autónomo</b><br>Aislamiento de red automático</td>
+      <td>Ransomware se propaga en minutos; el cliente no tiene equipo 24/7 para reaccionar.</td>
+      <td>SentinelOne Singularity / Sophos MDR (vía Pax8, licencia mensual)</td>
+      <td>Confirmación humana de falso positivo &lt;15min. No garantizamos infalibilidad del motor, garantizamos velocidad de nuestra respuesta.</td>
+      <td class="margin-tag">~78%</td>
+    </tr>
+    <tr>
+      <td><b>Gobernanza Shadow AI</b><br>Filtrado perimetral low-cost</td>
+      <td>Empleados pegan datos confidenciales en ChatGPT/Gemini público sin control corporativo.</td>
+      <td>DNS/proxy filtering (Sophos Firewall / Cloudflare Gateway) + reglas de desvío de API a instancias empresariales.</td>
+      <td>Reporte mensual de intentos bloqueados + ajuste de políticas en 48h.</td>
+      <td class="margin-tag">~82%</td>
+    </tr>
+    <tr>
+      <td><b>Auditoría NHI</b><br>Identidades no humanas</td>
+      <td>API keys, tokens y webhooks huérfanos son la puerta de entrada silenciosa n.º1 en breaches 2025-2026.</td>
+      <td>Scripts propios + scanners open-source (TruffleHog, GitLeaks) orquestados vía n8n.</td>
+      <td>Rotación mensual garantizada + informe de exposición firmado.</td>
+      <td class="margin-tag">~90%</td>
+    </tr>
+  </table>
+
+  <div class="card" style="margin-top:16px;">
+    <h3>Por qué el margen es tan alto</h3>
+    <p>El mayorista se paga <b>después</b> de cobrar al cliente. No hay costo hundido, no hay inventario de licencias sin usar. El margen neto real solo baja por: soporte humano (tiempo del equipo de 2) y el VPS de n8n ($5/mes fijo, prorrateado entre todos los clientes).</p>
+  </div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section id="t3" class="panel">
+  <h2 class="mod-title">03 // CAPACITACIÓN Y ALIANZAS CON COSTO $0</h2>
+  <p class="mod-sub">Ruta de acreditación sin gastar en exámenes hasta que haya cashflow del cliente 1.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Fortinet Training Institute</h3>
+      <p>NSE 1–3 son gratuitos y sin límite de tiempo. Cubren fundamentos de firewall/filtrado — base directa para el servicio de Gobernanza Shadow AI (Módulo 02).</p>
+      <p><span class="tag">costo: $0</span><span class="tag">examen NSE4+: pagar solo tras cliente 1</span></p>
+    </div>
+    <div class="card">
+      <h3>Microsoft Learn — ruta SC-200</h3>
+      <p>Todo el contenido de "Security Operations Analyst" es gratis en learn.microsoft.com. El examen SC-200 ($165 USD) se paga con el primer MRR cobrado, no antes.</p>
+      <p><span class="tag">costo: $0</span><span class="tag">valida frente a clientes con stack Microsoft 365 Defender</span></p>
+    </div>
+    <div class="card">
+      <h3>SentinelOne Partner Portal</h3>
+      <p>Alta como partner habilita training técnico gratuito (Singularity Certified) al registrarse en el programa de partners — condición para revender vía Pax8.</p>
+      <p><span class="tag">costo: $0</span><span class="tag">requisito: alta como MSSP partner</span></p>
+    </div>
+    <div class="card">
+      <h3>Sophos Training / Partner Central</h3>
+      <p>Cursos técnicos y de ventas gratuitos al registrarse como partner en Sophos Central. Sin esto, no hay acceso a pricing mayorista.</p>
+      <p><span class="tag">costo: $0</span><span class="tag">habilita margen mayorista</span></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Regla de secuencia</h3>
+    <p>1) Contenido gratuito → 2) alta como partner (gratis) → 3) vender con conocimiento no-certificado pero verificable → 4) pagar el examen con el ingreso del cliente 1. Certificar antes de vender es quemar capital que no existe.</p>
+  </div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section id="t4" class="panel">
+  <h2 class="mod-title">04 // BACKEND OPERATIVO AUTOMATIZADO <span>— n8n / VPS $5</span></h2>
+  <p class="mod-sub">Micro-SOC de 2 personas escalado por automatización, no por headcount.</p>
+
+  <div class="card">
+    <h3>Arquitectura multi-tenant (esquema)</h3>
+    <div class="diagram">┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│ CLIENTE A    │     │ CLIENTE B    │     │ CLIENTE C    │
+│ EDR: S1/Soph │     │ EDR: S1/Soph │     │ EDR: S1/Soph │
+└──────┬───────┘     └──────┬───────┘     └──────┬───────┘
+       │  webhook alerta      │  webhook alerta      │  webhook alerta
+       └──────────────┬───────┴──────────────┬───────┘
+                       ▼                      ▼
+              ┌─────────────────────────────────────┐
+              │   <b>n8n (Community, VPS $5/mes)</b>          │
+              │   1 instancia · multi-tenant por tag  │
+              └───────────────┬───────────────────────┘
+                               │
+                 ┌─────────────┼──────────────┐
+                 ▼             ▼              ▼
+          <b>Nodo IF</b>    <b>HTTP Request</b>    <b>Slack/Discord</b>
+       (severidad)   (aislar endpoint    (alerta equipo
+                       vía API mayorista)   técnico 2 pers.)</div>
+  </div>
+
+  <div class="card">
+    <h3>Workflow n8n — JSON base <button class="btn copy-btn" onclick="copiarJSON()">$ copy</button></h3>
+    <pre class="codeblock" id="n8nJson">{
+  "name": "MDR-Auto-Isolation",
+  "nodes": [
+    {
+      "parameters": { "path": "edr-alert", "httpMethod": "POST" },
+      "name": "Webhook_EDR_Alert",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{$json[\"severity\"]}}", "operation": "equal", "value2": "critical" }
+          ]
+        }
+      },
+      "name": "IF_Severidad_Critica",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://api.mayorista.example/v1/endpoints/{{$json[\"endpoint_id\"]}}/isolate",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "name": "HTTP_Aislar_Endpoint",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [680, 220]
+    },
+    {
+      "parameters": {
+        "channel": "#soc-alertas",
+        "text": "=[CRITICO] Endpoint {{$json[\"endpoint_id\"]}} aislado automaticamente. Cliente: {{$json[\"tenant\"]}}."
+      },
+      "name": "Discord_Alerta_Equipo",
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 1,
+      "position": [900, 220]
+    },
+    {
+      "parameters": {
+        "channel": "#soc-monitoreo",
+        "text": "=[INFO] Alerta no critica registrada para revision manual. Endpoint {{$json[\"endpoint_id\"]}}."
+      },
+      "name": "Discord_Alerta_Baja",
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 1,
+      "position": [680, 380]
+    }
+  ],
+  "connections": {
+    "Webhook_EDR_Alert": { "main": [[{ "node": "IF_Severidad_Critica", "type": "main", "index": 0 }]] },
+    "IF_Severidad_Critica": {
+      "main": [
+        [{ "node": "HTTP_Aislar_Endpoint", "type": "main", "index": 0 }],
+        [{ "node": "Discord_Alerta_Baja", "type": "main", "index": 0 }]
+      ]
+    },
+    "HTTP_Aislar_Endpoint": { "main": [[{ "node": "Discord_Alerta_Equipo", "type": "main", "index": 0 }]] }
+  }
+}</pre>
+  </div>
+
+  <div class="card">
+    <h3>Por qué multi-tenant en 1 instancia</h3>
+    <p>Un solo VPS ($5/mes) sirve a N clientes diferenciando por tag/tenant en el payload del webhook. El costo marginal de agregar un cliente 51 es $0 — solo credenciales API nuevas. Esto es lo que sostiene el margen de 90% del Módulo 02.</p>
+  </div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section id="t5" class="panel">
+  <h2 class="mod-title">05 // BLINDAJE LEGAL Y GESTIÓN DE CRISIS</h2>
+  <p class="mod-sub">La responsabilidad se reparte por diseño contractual, no por suerte.</p>
+
+  <div class="grid3">
+    <div class="card">
+      <h3>EULA</h3>
+      <p>Firmado <b>directamente</b> entre el cliente final y el fabricante (SentinelOne/Sophos/Microsoft). Cualquier falla del motor de detección es responsabilidad contractual del fabricante, no nuestra.</p>
+    </div>
+    <div class="card">
+      <h3>MSA</h3>
+      <p>Nuestro contrato maestro. Cláusula clave: <b>límite de responsabilidad = total de meses pagados</b>. Nunca respondemos por daños consecuenciales ni por el valor del incidente.</p>
+    </div>
+    <div class="card">
+      <h3>SLA</h3>
+      <p>Comprometemos <b>tiempo de respuesta humana y de automatización</b> (ej. aislamiento en &lt;5min desde alerta confirmada). Nunca comprometemos "cero incidentes" ni infalibilidad del software.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Protocolo ante incidente en cliente</h3>
+    <ul>
+      <li><b>Minuto 0:</b> confirmar alerta, ejecutar aislamiento (automático o manual si falló el trigger).</li>
+      <li><b>Minuto 15:</b> notificación formal escrita al cliente con hora exacta y acciones tomadas — esto es evidencia contractual, no cortesía.</li>
+      <li><b>Hora 1-24:</b> activar cláusula MSA que <b>obliga</b> al cliente a tener seguro de ciberseguridad independiente. Si no lo tiene, se lo dejamos por escrito desde la firma: no es nuestra póliza, es la suya.</li>
+      <li><b>Post-incidente:</b> informe técnico + recomendación de mejora. No se ofrece "garantía de no repetición".</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Fatiga de alertas con equipo de 2 personas</h3>
+    <ul>
+      <li>Triage automatizado en n8n: solo severidad "critical" despierta a un humano.</li>
+      <li>Reglas de supresión: mismo endpoint + mismo patrón en &lt;1h = agrupado, no duplicado.</li>
+      <li>Turnos asíncronos: 1 persona cubre alertas críticas 24h con rotación semanal, la segunda gestiona onboarding/ventas/NHI.</li>
+      <li>Todo lo que no sea "critical" o "isolate" va a canal de revisión diaria, no a notificación push.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section id="t6" class="panel">
+  <h2 class="mod-title">06 // SIMULADOR FINANCIERO DE MÁRGENES</h2>
+  <p class="mod-sub">Cálculo en vivo. Ajustar y ver impacto inmediato en MRR y flujo neto.</p>
+
+  <div class="card">
+    <div class="calc-form">
+      <div>
+        <label>NÚMERO DE CLIENTES</label>
+        <input type="number" id="clients" value="12" min="0" oninput="calcular()">
+      </div>
+      <div>
+        <label>ENDPOINTS PROMEDIO / CLIENTE</label>
+        <input type="number" id="endpoints" value="35" min="0" oninput="calcular()">
+      </div>
+      <div>
+        <label>COSTO MAYORISTA / ENDPOINT (USD/MES)</label>
+        <input type="number" id="wholesale" value="2.80" step="0.01" min="0" oninput="calcular()">
+      </div>
+      <div>
+        <label>PRECIO DE VENTA / ENDPOINT (USD/MES)</label>
+        <input type="number" id="saleprice" value="7.50" step="0.01" min="0" oninput="calcular()">
+      </div>
+      <div>
+        <label>AUDITORÍAS NHI COMPLEMENTARIAS / MES</label>
+        <input type="number" id="nhicount" value="4" min="0" oninput="calcular()">
+      </div>
+      <div>
+        <label>PRECIO POR AUDITORÍA NHI (USD)</label>
+        <input type="number" id="nhiprice" value="350" step="1" min="0" oninput="calcular()">
+      </div>
+    </div>
+
+    <div class="results">
+      <div class="result-box mrr"><div class="lbl">MRR TOTAL</div><div class="val" id="rMrr">$0</div></div>
+      <div class="result-box cost"><div class="lbl">COSTO MAYORISTA</div><div class="val" id="rCost">$0</div></div>
+      <div class="result-box gross"><div class="lbl">MARGEN BRUTO</div><div class="val" id="rGross">$0</div></div>
+      <div class="result-box net"><div class="lbl">FLUJO NETO (- VPS $5)</div><div class="val" id="rNet">$0</div></div>
+    </div>
+    <p class="mod-sub" style="margin-top:12px;">Margen bruto % <span id="rPct" style="color:var(--amber);font-weight:700;">0%</span> — el costo fijo de infraestructura (VPS n8n) se prorratea entre todos los clientes activos.</p>
+  </div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section id="t7" class="panel">
+  <h2 class="mod-title">07 // ÁREA DE TRABAJO LOCAL</h2>
+  <p class="mod-sub">Borradores de contrato/scripts de venta. Persistencia 100% local (localStorage) — nada sale de este navegador.</p>
+
+  <div class="card">
+    <textarea id="workarea" placeholder="Ej: Cláusula de límite de responsabilidad MSA, script de cierre para servicio NHI, borrador de comunicado de incidente..."></textarea>
+    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <button class="btn" onclick="exportarTxt()">$ export --txt</button>
+      <button class="btn crit" onclick="limpiarWorkarea()">$ clear --local</button>
+      <span class="save-status" id="saveStatus">sin cambios</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>MSSP-OPS DASHBOARD // build local, sin dependencias externas, sin telemetría, sin tracking.</footer>
+
+<script>
+// ---------- BOOT ----------
+window.addEventListener('load',()=>{ setTimeout(()=>{ document.getElementById('boot').classList.add('hide'); },900); });
+
+// ---------- TABS ----------
+document.querySelectorAll('#tabnav button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#tabnav button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- NAME GENERATOR ----------
+const PREFIJOS = ["SENTINEL","APEX","VANTAGE","IRONVEIL","BLACKROOT","NORTHGATE","CIPHER","GRIDLOCK","ONYX","VAULTIS","REDLINE","HOLDFAST"];
+const SUFIJOS = ["SHIELD","GUARD","WATCH","DEFENSE","SEC","OPS","NET","RESPONSE","CORE","PROTOCOL","SENTRY","GRID"];
+const SLOGANS = [
+  "Aislamos la amenaza antes de que aísles el café.",
+  "Tu endpoint cae, nuestro webhook ya despertó.",
+  "No vendemos paz mental. Vendemos tiempo de reacción.",
+  "El ransomware no duerme. Nuestro n8n tampoco.",
+  "Menos superficie de ataque, menos excusas.",
+  "La IA de tu empleado no filtra datos si nunca llega al perímetro.",
+  "Cada token huérfano es una puerta sin cerradura. Las contamos todas.",
+  "Detección automática, ego humano opcional."
+];
+function generarNombre(){
+  const p = PREFIJOS[Math.floor(Math.random()*PREFIJOS.length)];
+  const s = SUFIJOS[Math.floor(Math.random()*SUFIJOS.length)];
+  const slogan = SLOGANS[Math.floor(Math.random()*SLOGANS.length)];
+  document.getElementById('nameOut').innerHTML =
+    '<span class="callsign">'+p+s+'</span><div class="slogan">"'+slogan+'"</div>';
+}
+
+// ---------- COPY JSON ----------
+function copiarJSON(){
+  const txt = document.getElementById('n8nJson').innerText;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const b = event.target;
+    const orig = b.textContent;
+    b.textContent = '$ copiado ✓';
+    setTimeout(()=>{ b.textContent = orig; },1500);
+  });
+}
+
+// ---------- CALCULADORA ----------
+function fmt(n){ return '$'+n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+function calcular(){
+  const clients = parseFloat(document.getElementById('clients').value)||0;
+  const endpoints = parseFloat(document.getElementById('endpoints').value)||0;
+  const wholesale = parseFloat(document.getElementById('wholesale').value)||0;
+  const saleprice = parseFloat(document.getElementById('saleprice').value)||0;
+  const nhicount = parseFloat(document.getElementById('nhicount').value)||0;
+  const nhiprice = parseFloat(document.getElementById('nhiprice').value)||0;
+
+  const mrrEndpoints = clients*endpoints*saleprice;
+  const mrrNhi = nhicount*nhiprice;
+  const mrr = mrrEndpoints + mrrNhi;
+  const cost = clients*endpoints*wholesale;
+  const gross = mrr - cost;
+  const net = gross - 5; // VPS fijo $5/mes
+  const pct = mrr>0 ? ((gross/mrr)*100).toFixed(1) : 0;
+
+  document.getElementById('rMrr').textContent = fmt(mrr);
+  document.getElementById('rCost').textContent = fmt(cost);
+  document.getElementById('rGross').textContent = fmt(gross);
+  document.getElementById('rNet').textContent = fmt(net);
+  document.getElementById('rPct').textContent = pct+'%';
+}
+
+// ---------- WORKSPACE LOCALSTORAGE ----------
+const ta = document.getElementById('workarea');
+const status = document.getElementById('saveStatus');
+ta.value = localStorage.getItem('mssp_workarea') || '';
+let saveTimeout;
+ta.addEventListener('input',()=>{
+  status.textContent = 'guardando...'; status.classList.remove('saved');
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(()=>{
+    localStorage.setItem('mssp_workarea', ta.value);
+    status.textContent = 'guardado localmente ✓'; status.classList.add('saved');
+  },400);
+});
+function exportarTxt(){
+  const blob = new Blob([ta.value], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'mssp-draft.txt';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function limpiarWorkarea(){
+  if(confirm('Borrar el contenido local del workspace?')){
+    ta.value=''; localStorage.removeItem('mssp_workarea');
+    status.textContent='limpiado'; status.classList.remove('saved');
+  }
+}
+
+// init
+calcular();
+</script>
+</body>
+</html>
